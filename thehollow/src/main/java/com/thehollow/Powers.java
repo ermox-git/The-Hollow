@@ -36,13 +36,12 @@ public final class Powers {
     public static final int WALL = 1;
     public static final int ORB = 2;
 
-    // ---- tweak these ----
-    public static final int WALL_DURATION_TICKS = 50 * 20;
-    public static final int WALL_COOLDOWN_TICKS = 10 * 20;
-    public static final int ORB_RADIUS = 40;
-    public static final int ORB_FREEZE_TICKS = 10 * 20;
-    public static final int ORB_COOLDOWN_TICKS = 60 * 20;
-    // ---------------------
+    // Values come from config/thehollow.json (see HollowConfig).
+    public static int wallDurationTicks() { return HollowConfig.get().powers.wallDurationSeconds * 20; }
+    public static int wallCooldownTicks() { return HollowConfig.get().powers.wallCooldownSeconds * 20; }
+    public static int orbRadius() { return HollowConfig.get().powers.orbRadius; }
+    public static int orbFreezeTicks() { return HollowConfig.get().powers.orbFreezeSeconds * 20; }
+    public static int orbCooldownTicks() { return HollowConfig.get().powers.orbCooldownSeconds * 20; }
 
     private record Frozen(RegistryKey<World> dim, UUID id, int expire) {}
 
@@ -97,7 +96,7 @@ public final class Powers {
                 BlockState current = world.getBlockState(pos);
                 if (current.isAir() || current.isReplaceable()) {
                     world.setBlockState(pos, wallState);
-                    world.scheduleBlockTick(pos, ModBlocks.HOLLOW_BARRIER, WALL_DURATION_TICKS);
+                    world.scheduleBlockTick(pos, ModBlocks.HOLLOW_BARRIER, wallDurationTicks());
                     world.spawnParticles(ParticleTypes.FLAME, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
                             4, 0.3, 0.3, 0.3, 0.02);
                     placed.add(pos);
@@ -118,19 +117,19 @@ public final class Powers {
         ServerWorld world = (ServerWorld) caster.getWorld();
         int now = server.getTicks();
 
-        Box area = new Box(caster.getBlockPos()).expand(ORB_RADIUS);
-        double maxSq = (double) ORB_RADIUS * ORB_RADIUS;
+        Box area = new Box(caster.getBlockPos()).expand(orbRadius());
+        double maxSq = (double) orbRadius() * orbRadius();
         List<LivingEntity> targets = world.getEntitiesByClass(LivingEntity.class, area,
                 e -> e != caster && e.isAlive() && e.squaredDistanceTo(caster) <= maxSq);
         for (LivingEntity target : targets) {
             if (target instanceof MobEntity mob) {
                 if (!mob.isAiDisabled()) {
                     mob.setAiDisabled(true);
-                    FROZEN.add(new Frozen(world.getRegistryKey(), mob.getUuid(), now + ORB_FREEZE_TICKS));
+                    FROZEN.add(new Frozen(world.getRegistryKey(), mob.getUuid(), now + orbFreezeTicks()));
                 }
                 mob.getNavigation().stop();
             } else {
-                target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, ORB_FREEZE_TICKS, 9, false, true));
+                target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, orbFreezeTicks(), 9, false, true));
             }
             world.spawnParticles(ParticleTypes.SNOWFLAKE, target.getX(), target.getY() + target.getHeight() / 2.0,
                     target.getZ(), 12, 0.3, 0.5, 0.3, 0.02);
@@ -138,7 +137,7 @@ public final class Powers {
         world.spawnParticles(ParticleTypes.SNOWFLAKE, caster.getX(), caster.getY() + 1.0, caster.getZ(),
                 200, 6.0, 2.0, 6.0, 0.1);
         world.playSound(null, caster.getBlockPos(), SoundEvents.ENTITY_PLAYER_HURT_FREEZE, SoundCategory.PLAYERS, 1.5f, 0.5f);
-        caster.sendMessage(Text.literal("Everything within " + ORB_RADIUS + " blocks goes still."), true);
+        caster.sendMessage(Text.literal("Everything within " + orbRadius() + " blocks goes still."), true);
     }
 
     // ------------------------------------------------------------------ timers

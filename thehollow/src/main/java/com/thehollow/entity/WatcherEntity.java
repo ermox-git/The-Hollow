@@ -1,5 +1,7 @@
 package com.thehollow.entity;
 
+import com.thehollow.HollowConfig;
+
 import com.thehollow.ModItems;
 import java.util.EnumSet;
 import net.minecraft.block.BlockState;
@@ -56,9 +58,9 @@ public class WatcherEntity extends HostileEntity {
 
     public static DefaultAttributeContainer.Builder createWatcherAttributes() {
         return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, 80.0)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.32)
-                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 7.0)
+                .add(EntityAttributes.GENERIC_MAX_HEALTH, HollowConfig.get().watcher.maxHealth)
+                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, HollowConfig.get().watcher.speed)
+                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, HollowConfig.get().watcher.attackDamage)
                 .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 40.0);
     }
 
@@ -101,7 +103,7 @@ public class WatcherEntity extends HostileEntity {
                 }
                 default -> this.observed = isObserved();
             }
-            if (this.age % 40 == 0) {
+            if (this.age % 40 == 0 && HollowConfig.get().dread.torchSnuffing) {
                 snuffTorch();
             }
         }
@@ -137,9 +139,9 @@ public class WatcherEntity extends HostileEntity {
 
     private void applyRageStats() {
         EntityAttributeInstance speed = this.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED);
-        if (speed != null) speed.setBaseValue(0.48);
+        if (speed != null) speed.setBaseValue(HollowConfig.get().watcher.enragedSpeed);
         EntityAttributeInstance attack = this.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE);
-        if (attack != null) attack.setBaseValue(12.0);
+        if (attack != null) attack.setBaseValue(HollowConfig.get().watcher.enragedAttackDamage);
     }
 
     private void tickRage() {

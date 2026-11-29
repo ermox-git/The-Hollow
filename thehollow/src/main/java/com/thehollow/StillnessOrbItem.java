@@ -19,7 +19,7 @@ public class StillnessOrbItem extends Item {
         ItemStack stack = user.getStackInHand(hand);
         if (!world.isClient && user instanceof ServerPlayerEntity player) {
             Powers.useOrb(player);
-            user.getItemCooldownManager().set(this, Powers.ORB_COOLDOWN_TICKS);
+            user.getItemCooldownManager().set(this, Powers.orbCooldownTicks());
         }
         return TypedActionResult.success(stack);
     }

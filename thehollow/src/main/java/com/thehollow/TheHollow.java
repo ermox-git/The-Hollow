@@ -10,6 +10,7 @@ public class TheHollow implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        HollowConfig.load();
         ModBlocks.register();
         ModEntities.register();
         ModItems.register();
@@ -17,6 +18,7 @@ public class TheHollow implements ModInitializer {
         PowerNetworking.register();
         Powers.register();
         Altar.register();
+        AltarFinder.register();
         LOGGER.info("The Hollow is awake.");
     }
 }

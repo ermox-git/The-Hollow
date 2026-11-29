@@ -21,7 +21,7 @@ public class WallRuneItem extends Item {
             if (!Powers.useWall(player)) {
                 return TypedActionResult.fail(stack);
             }
-            user.getItemCooldownManager().set(this, Powers.WALL_COOLDOWN_TICKS);
+            user.getItemCooldownManager().set(this, Powers.wallCooldownTicks());
         }
         return TypedActionResult.success(stack);
     }

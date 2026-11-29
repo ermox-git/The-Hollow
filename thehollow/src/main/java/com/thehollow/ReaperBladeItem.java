@@ -16,7 +16,9 @@ import net.minecraft.server.world.ServerWorld;
  * Does not instakill players, and does not work on the Watcher (only the Veilcutter does).
  */
 public class ReaperBladeItem extends SwordItem {
-    public static final int COOLDOWN_TICKS = 100 * 20;
+    public static int cooldownTicks() {
+        return HollowConfig.get().powers.reaperCooldownSeconds * 20;
+    }
 
     public ReaperBladeItem(net.minecraft.item.Item.Settings settings) {
         super(ToolMaterials.NETHERITE, settings);
@@ -34,7 +36,7 @@ public class ReaperBladeItem extends SwordItem {
             if (target.isAlive()) {
                 target.kill();
             }
-            player.getItemCooldownManager().set(this, COOLDOWN_TICKS);
+            player.getItemCooldownManager().set(this, cooldownTicks());
             if (attacker.getWorld() instanceof ServerWorld sw) {
                 sw.spawnParticles(ParticleTypes.SOUL, target.getX(), target.getY() + 1.0, target.getZ(),
                         25, 0.4, 0.8, 0.4, 0.05);

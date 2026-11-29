@@ -1,5 +1,7 @@
 package com.thehollow.entity;
 
+import com.thehollow.HollowConfig;
+
 import com.thehollow.ModEntities;
 import com.thehollow.ModItems;
 import java.util.List;
@@ -51,7 +53,7 @@ public class HollowTitanEntity extends HostileEntity {
 
     public static DefaultAttributeContainer.Builder createTitanAttributes() {
         return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, 400.0)
+                .add(EntityAttributes.GENERIC_MAX_HEALTH, HollowConfig.get().titan.maxHealth)
                 .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 12.0)
                 .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 48.0)
                 .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1.0);
@@ -110,11 +112,15 @@ public class HollowTitanEntity extends HostileEntity {
         if (this.throwCooldown <= 0) {
             throwBoulder(target, 0.0f);
             if (enragedPhase()) throwBoulder(target, 6.0f);
-            this.throwCooldown = enragedPhase() ? 30 : 50;
+            this.throwCooldown = enragedPhase()
+                    ? HollowConfig.get().titan.enragedThrowCooldownTicks
+                    : HollowConfig.get().titan.throwCooldownTicks;
         }
         if (this.summonCooldown <= 0) {
             summonMinions();
-            this.summonCooldown = enragedPhase() ? 140 : 200;
+            this.summonCooldown = enragedPhase()
+                    ? HollowConfig.get().titan.enragedSummonCooldownTicks
+                    : HollowConfig.get().titan.summonCooldownTicks;
         }
     }
 
@@ -132,7 +138,7 @@ public class HollowTitanEntity extends HostileEntity {
         this.playSound(SoundEvents.ENTITY_WARDEN_ATTACK_IMPACT, 3.0f, 0.7f);
         for (PlayerEntity p : this.getWorld().getEntitiesByClass(PlayerEntity.class,
                 this.getBoundingBox().expand(7.0), pl -> !pl.isSpectator() && !pl.isCreative())) {
-            p.damage(this.getDamageSources().mobAttack(this), 10.0f);
+            p.damage(this.getDamageSources().mobAttack(this), HollowConfig.get().titan.slamDamage);
             p.takeKnockback(1.6, this.getX() - p.getX(), this.getZ() - p.getZ());
         }
     }
@@ -153,7 +159,7 @@ public class HollowTitanEntity extends HostileEntity {
     private void summonMinions() {
         List<MiniWatcherEntity> alive = this.getWorld().getEntitiesByClass(MiniWatcherEntity.class,
                 this.getBoundingBox().expand(24.0), Entity::isAlive);
-        if (alive.size() >= 6) return;
+        if (alive.size() >= HollowConfig.get().titan.maxMinions) return;
         for (int i = 0; i < 2; i++) {
             for (int attempt = 0; attempt < 6; attempt++) {
                 double angle = this.random.nextDouble() * Math.PI * 2.0;

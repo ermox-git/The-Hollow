@@ -59,6 +59,9 @@ public final class ModEntities {
         FabricDefaultAttributeRegistry.register(HOLLOW_TITAN, HollowTitanEntity.createTitanAttributes());
         SpawnRestriction.register(WATCHER, SpawnLocationTypes.ON_GROUND,
                 Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, HostileEntity::canSpawnInDark);
-        BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), SpawnGroup.MONSTER, WATCHER, 4, 1, 1);
+        int spawnWeight = HollowConfig.get().watcher.spawnWeight;
+        if (spawnWeight > 0) {
+            BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), SpawnGroup.MONSTER, WATCHER, spawnWeight, 1, 1);
+        }
     }
 }

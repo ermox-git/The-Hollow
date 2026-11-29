@@ -1,5 +1,7 @@
 package com.thehollow.entity;
 
+import com.thehollow.HollowConfig;
+
 import com.thehollow.ModEntities;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -35,7 +37,7 @@ public class HollowBoulderEntity extends ThrownItemEntity {
         super.onEntityHit(hit);
         Entity target = hit.getEntity();
         if (target instanceof HollowTitanEntity || target instanceof MiniWatcherEntity) return;
-        target.damage(this.getDamageSources().thrown(this, this.getOwner()), 9.0f);
+        target.damage(this.getDamageSources().thrown(this, this.getOwner()), HollowConfig.get().titan.boulderDamage);
     }
 
     @Override

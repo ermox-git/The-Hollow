@@ -1,5 +1,7 @@
 package com.thehollow.entity;
 
+import com.thehollow.HollowConfig;
+
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
@@ -23,9 +25,9 @@ public class MiniWatcherEntity extends HostileEntity {
 
     public static DefaultAttributeContainer.Builder createMiniAttributes() {
         return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, 14.0)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.32 * 0.4)
-                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 7.0 * 0.5)
+                .add(EntityAttributes.GENERIC_MAX_HEALTH, HollowConfig.get().mini.maxHealth)
+                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, HollowConfig.get().watcher.speed * HollowConfig.get().mini.speedMultiplier)
+                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, HollowConfig.get().watcher.attackDamage * HollowConfig.get().mini.damageMultiplier)
                 .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 40.0);
     }
 

@@ -40,7 +40,7 @@ public final class DreadEvents {
     private static void tick(ServerWorld world) {
         long time = world.getTime();
         if (time % 4 == 0) proximity(world, time);
-        if (time % 100 == 0) ambient(world);
+        if (time % 100 == 0 && HollowConfig.get().dread.ambientScares) ambient(world);
     }
 
     // ------------------------------------------------------------------ proximity dread
@@ -61,7 +61,7 @@ public final class DreadEvents {
             boolean isMasked = masked(player);
 
             long next = NEXT_BEAT.getOrDefault(player.getUuid(), 0L);
-            if (time >= next) {
+            if (HollowConfig.get().dread.heartbeat && time >= next) {
                 float volume = (float) (0.6 + closeness * 0.9 + (isMasked ? 0.3 : 0.0));
                 float pitch = (float) (0.8 + closeness * 0.5);
                 world.playSound(null, player.getX(), player.getY(), player.getZ(),
@@ -69,7 +69,7 @@ public final class DreadEvents {
                 NEXT_BEAT.put(player.getUuid(), time + (long) Math.max(10.0, Math.min(52.0, 10.0 + best * 1.3)));
             }
 
-            if (best < 14.0 && time % 80 == 0) {
+            if (HollowConfig.get().dread.darknessPulses && best < 14.0 && time % 80 == 0) {
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 80, 0, false, false));
             }
             if (best < 10.0 && world.random.nextInt(isMasked ? 30 : 60) == 0) {
