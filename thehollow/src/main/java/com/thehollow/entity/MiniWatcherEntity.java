@@ -1,5 +1,9 @@
 package com.thehollow.entity;
 
+import net.minecraft.nbt.NbtCompound;
+
+import com.thehollow.LiveStats;
+
 import com.thehollow.HollowConfig;
 
 import net.minecraft.entity.EntityType;
@@ -21,6 +25,20 @@ import net.minecraft.world.World;
 public class MiniWatcherEntity extends HostileEntity {
     public MiniWatcherEntity(EntityType<? extends HostileEntity> type, World world) {
         super(type, world);
+        refreshStats();
+    }
+
+    public void refreshStats() {
+        HollowConfig c = HollowConfig.get();
+        LiveStats.setMaxHealth(this, c.mini.maxHealth);
+        LiveStats.setBase(this, EntityAttributes.GENERIC_MOVEMENT_SPEED, c.watcher.speed * c.mini.speedMultiplier);
+        LiveStats.setBase(this, EntityAttributes.GENERIC_ATTACK_DAMAGE, c.watcher.attackDamage * c.mini.damageMultiplier);
+    }
+
+    @Override
+    public void readCustomDataFromNbt(NbtCompound nbt) {
+        super.readCustomDataFromNbt(nbt);
+        refreshStats();
     }
 
     public static DefaultAttributeContainer.Builder createMiniAttributes() {

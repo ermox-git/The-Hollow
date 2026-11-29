@@ -2,8 +2,6 @@ package com.thehollow;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.context.CommandContext;
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.ClickEvent;
@@ -17,7 +15,7 @@ import net.minecraft.world.chunk.ChunkSection;
 import net.minecraft.world.chunk.WorldChunk;
 
 /**
- * /thehollow altar: finds the nearest Hollow Altar in the chunks that are currently loaded
+ * /thehollow altar (registered in HollowCommands): finds the nearest Hollow Altar in the chunks that are currently loaded
  * around you (it never loads or generates chunks, so it is instant and safe).
  */
 public final class AltarFinder {
@@ -28,15 +26,7 @@ public final class AltarFinder {
 
     private AltarFinder() {}
 
-    public static void register() {
-        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
-                dispatcher.register(CommandManager.literal("thehollow")
-                        .requires(source -> !HollowConfig.get().commands.altarRequiresOp
-                                || source.hasPermissionLevel(2))
-                        .then(CommandManager.literal("altar").executes(AltarFinder::run))));
-    }
-
-    private static int run(CommandContext<ServerCommandSource> context) {
+    public static int run(CommandContext<ServerCommandSource> context) {
         ServerCommandSource source = context.getSource();
         ServerWorld world = source.getWorld();
         Vec3d origin = source.getPosition();

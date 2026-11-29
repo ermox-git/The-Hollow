@@ -1,5 +1,7 @@
 package com.thehollow.entity;
 
+import com.thehollow.LiveStats;
+
 import com.thehollow.HollowConfig;
 
 import com.thehollow.ModItems;
@@ -54,6 +56,16 @@ public class WatcherEntity extends HostileEntity {
 
     public WatcherEntity(EntityType<? extends HostileEntity> type, World world) {
         super(type, world);
+        refreshStats();
+    }
+
+    /** Pulls the current numbers from the config (also used live by the control panel). */
+    public void refreshStats() {
+        HollowConfig.WatcherCfg c = HollowConfig.get().watcher;
+        boolean enraged = getRageState() == ENRAGED;
+        LiveStats.setMaxHealth(this, c.maxHealth);
+        LiveStats.setBase(this, EntityAttributes.GENERIC_MOVEMENT_SPEED, enraged ? c.enragedSpeed : c.speed);
+        LiveStats.setBase(this, EntityAttributes.GENERIC_ATTACK_DAMAGE, enraged ? c.enragedAttackDamage : c.attackDamage);
     }
 
     public static DefaultAttributeContainer.Builder createWatcherAttributes() {
@@ -138,10 +150,7 @@ public class WatcherEntity extends HostileEntity {
     }
 
     private void applyRageStats() {
-        EntityAttributeInstance speed = this.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED);
-        if (speed != null) speed.setBaseValue(HollowConfig.get().watcher.enragedSpeed);
-        EntityAttributeInstance attack = this.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE);
-        if (attack != null) attack.setBaseValue(HollowConfig.get().watcher.enragedAttackDamage);
+        refreshStats();
     }
 
     private void tickRage() {
@@ -172,8 +181,8 @@ public class WatcherEntity extends HostileEntity {
         super.readCustomDataFromNbt(nbt);
         if (nbt.getInt("WatcherRage") != CALM) {
             setRageState(ENRAGED);
-            applyRageStats();
         }
+        refreshStats(); // saved attribute values may be from older settings
     }
 
     // ------------------------------------------------------------------ mask + dread

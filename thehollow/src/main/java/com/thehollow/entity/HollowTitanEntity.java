@@ -1,5 +1,9 @@
 package com.thehollow.entity;
 
+import net.minecraft.nbt.NbtCompound;
+
+import com.thehollow.LiveStats;
+
 import com.thehollow.HollowConfig;
 
 import com.thehollow.ModEntities;
@@ -49,6 +53,17 @@ public class HollowTitanEntity extends HostileEntity {
         super(type, world);
         this.experiencePoints = 80;
         this.setPersistent();
+        refreshStats();
+    }
+
+    public void refreshStats() {
+        LiveStats.setMaxHealth(this, HollowConfig.get().titan.maxHealth);
+    }
+
+    @Override
+    public void readCustomDataFromNbt(NbtCompound nbt) {
+        super.readCustomDataFromNbt(nbt);
+        refreshStats();
     }
 
     public static DefaultAttributeContainer.Builder createTitanAttributes() {

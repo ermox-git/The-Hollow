@@ -18,7 +18,8 @@ public class TheHollow implements ModInitializer {
         PowerNetworking.register();
         Powers.register();
         Altar.register();
-        AltarFinder.register();
+        ConfigNetworking.register();
+        HollowCommands.register();
         LOGGER.info("The Hollow is awake.");
     }
 }

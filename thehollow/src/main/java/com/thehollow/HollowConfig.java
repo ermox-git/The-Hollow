@@ -92,11 +92,39 @@ public final class HollowConfig {
         }
         loaded.sanitize();
         instance = loaded;
+        save(); // also adds any keys missing from an older file
+    }
+
+    private static void save() {
+        Path file = FabricLoader.getInstance().getConfigDir().resolve("thehollow.json");
         try {
-            Files.writeString(file, GSON.toJson(loaded)); // also adds any keys missing from an older file
+            Files.writeString(file, GSON.toJson(instance));
         } catch (IOException e) {
             TheHollow.LOGGER.warn("Could not write {}: {}", file, e.toString());
         }
+    }
+
+    /** Used by the control panel: current settings as JSON. */
+    public String toJson() {
+        return GSON.toJson(this);
+    }
+
+    /** Parses settings sent over the network or typed in the panel. Throws if the text is not valid JSON. */
+    public static HollowConfig fromJson(String json) {
+        HollowConfig parsed = GSON.fromJson(json, HollowConfig.class);
+        if (parsed == null || parsed.watcher == null || parsed.mini == null || parsed.titan == null
+                || parsed.powers == null || parsed.dread == null || parsed.commands == null) {
+            parsed = new HollowConfig();
+        }
+        parsed.sanitize();
+        return parsed;
+    }
+
+    /** Makes new settings live and writes them to config/thehollow.json. */
+    public static void apply(HollowConfig newSettings) {
+        newSettings.sanitize();
+        instance = newSettings;
+        save();
     }
 
     private static double atLeast(double value, double min) {
