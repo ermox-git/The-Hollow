@@ -23,7 +23,6 @@ public final class HollowConfig {
     public TitanCfg titan = new TitanCfg();
     public PowersCfg powers = new PowersCfg();
     public DreadCfg dread = new DreadCfg();
-    public CommandsCfg commands = new CommandsCfg();
 
     public static class WatcherCfg {
         public double maxHealth = 80.0;
@@ -67,11 +66,6 @@ public final class HollowConfig {
         public boolean ambientScares = true;
     }
 
-    public static class CommandsCfg {
-        /** true: only operators (or players with cheats on) can use /thehollow altar. */
-        public boolean altarRequiresOp = true;
-    }
-
     public static HollowConfig get() {
         return instance;
     }
@@ -87,7 +81,7 @@ public final class HollowConfig {
             }
         }
         if (loaded == null || loaded.watcher == null || loaded.mini == null || loaded.titan == null
-                || loaded.powers == null || loaded.dread == null || loaded.commands == null) {
+                || loaded.powers == null || loaded.dread == null) {
             loaded = new HollowConfig();
         }
         loaded.sanitize();
@@ -113,7 +107,7 @@ public final class HollowConfig {
     public static HollowConfig fromJson(String json) {
         HollowConfig parsed = GSON.fromJson(json, HollowConfig.class);
         if (parsed == null || parsed.watcher == null || parsed.mini == null || parsed.titan == null
-                || parsed.powers == null || parsed.dread == null || parsed.commands == null) {
+                || parsed.powers == null || parsed.dread == null) {
             parsed = new HollowConfig();
         }
         parsed.sanitize();

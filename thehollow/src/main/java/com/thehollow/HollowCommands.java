@@ -10,9 +10,6 @@ public final class HollowCommands {
     public static void register() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 dispatcher.register(CommandManager.literal("thehollow")
-                        .requires(source -> !HollowConfig.get().commands.altarRequiresOp
-                                || source.hasPermissionLevel(2))
-                        .then(CommandManager.literal("altar").executes(AltarFinder::run))
                         .then(CommandManager.literal("panel")
                                 .requires(source -> source.hasPermissionLevel(2))
                                 .executes(ConfigNetworking::openPanel))));
