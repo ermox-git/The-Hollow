@@ -107,6 +107,7 @@ public final class Powers {
             player.sendMessage(Text.literal("No room for a wall here."), true);
             return false;
         }
+        world.spawnParticles(ParticleTypes.EXPLOSION, center.getX() + 0.5, center.getY() + 1.5, center.getZ() + 0.5, 1, 0.0, 0.0, 0.0, 0.0);
         world.playSound(null, center, SoundEvents.BLOCK_ANVIL_LAND, SoundCategory.PLAYERS, 1.0f, 0.6f);
         return true;
     }
@@ -136,6 +137,13 @@ public final class Powers {
         }
         world.spawnParticles(ParticleTypes.SNOWFLAKE, caster.getX(), caster.getY() + 1.0, caster.getZ(),
                 200, 6.0, 2.0, 6.0, 0.1);
+        for (int radius = 3; radius <= 15; radius += 4) {
+            for (int i = 0; i < 24; i++) {
+                double angle = i * Math.PI / 12.0;
+                world.spawnParticles(ParticleTypes.END_ROD, caster.getX() + Math.cos(angle) * radius, caster.getY() + 0.3,
+                        caster.getZ() + Math.sin(angle) * radius, 1, 0.0, 0.05, 0.0, 0.01);
+            }
+        }
         world.playSound(null, caster.getBlockPos(), SoundEvents.ENTITY_PLAYER_HURT_FREEZE, SoundCategory.PLAYERS, 1.5f, 0.5f);
         caster.sendMessage(Text.literal("Everything within " + orbRadius() + " blocks goes still."), true);
     }
@@ -148,6 +156,17 @@ public final class Powers {
         Iterator<Frozen> frozen = FROZEN.iterator();
         while (frozen.hasNext()) {
             Frozen f = frozen.next();
+            if (now % 10 == 0) {
+                ServerWorld frozenWorld = server.getWorld(f.dim());
+                if (frozenWorld != null) {
+                    Entity frozenEntity = frozenWorld.getEntity(f.id());
+                    if (frozenEntity != null) {
+                        frozenWorld.spawnParticles(ParticleTypes.SNOWFLAKE, frozenEntity.getX(),
+                                frozenEntity.getY() + frozenEntity.getHeight() / 2.0, frozenEntity.getZ(),
+                                4, 0.3, 0.5, 0.3, 0.01);
+                    }
+                }
+            }
             if (now >= f.expire()) {
                 unfreeze(server, f);
                 frozen.remove();

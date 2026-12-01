@@ -40,12 +40,23 @@ public class HollowBoulderEntity extends ThrownItemEntity {
         target.damage(this.getDamageSources().thrown(this, this.getOwner()), HollowConfig.get().titan.boulderDamage);
     }
 
+    /** Trails fire and smoke while it flies. */
+    @Override
+    public void tick() {
+        super.tick();
+        if (!this.getWorld().isClient && this.getWorld() instanceof ServerWorld trail) {
+            trail.spawnParticles(ParticleTypes.FLAME, getX(), getY(), getZ(), 2, 0.1, 0.1, 0.1, 0.0);
+            trail.spawnParticles(ParticleTypes.SMOKE, getX(), getY(), getZ(), 2, 0.1, 0.1, 0.1, 0.0);
+        }
+    }
+
     @Override
     protected void onCollision(HitResult result) {
         super.onCollision(result);
         if (!this.getWorld().isClient) {
             if (this.getWorld() instanceof ServerWorld sw) {
                 sw.spawnParticles(ParticleTypes.POOF, getX(), getY(), getZ(), 12, 0.3, 0.3, 0.3, 0.05);
+                sw.spawnParticles(ParticleTypes.EXPLOSION, getX(), getY(), getZ(), 1, 0.0, 0.0, 0.0, 0.0);
             }
             this.getWorld().playSound(null, this.getBlockPos(), SoundEvents.BLOCK_DEEPSLATE_BREAK,
                     SoundCategory.HOSTILE, 1.0f, 0.8f);

@@ -11,6 +11,7 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -40,7 +41,16 @@ public final class DreadEvents {
     private static void tick(ServerWorld world) {
         long time = world.getTime();
         if (time % 4 == 0) proximity(world, time);
+        if (time % 8 == 0) maskAura(world);
         if (time % 100 == 0 && HollowConfig.get().dread.ambientScares) ambient(world);
+    }
+
+    /** Whoever wears the mask trails faint soul wisps. */
+    private static void maskAura(ServerWorld world) {
+        for (ServerPlayerEntity player : world.getPlayers()) {
+            if (player.isSpectator() || !masked(player)) continue;
+            world.spawnParticles(ParticleTypes.SOUL, player.getX(), player.getEyeY(), player.getZ(), 2, 0.25, 0.3, 0.25, 0.01);
+        }
     }
 
     // ------------------------------------------------------------------ proximity dread

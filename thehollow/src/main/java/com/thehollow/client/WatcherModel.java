@@ -88,6 +88,18 @@ public class WatcherModel<T extends HostileEntity> extends SinglePartEntityModel
         this.rightArm.roll = 0.06f + 0.04f * MathHelper.cos(animationProgress * 0.09f);
         this.leftArm.roll = -0.06f - 0.04f * MathHelper.cos(animationProgress * 0.09f + 1.3f);
 
+        // calm Watcher: slow breathing, and rare sharp head twitches
+        this.head.pitch += 0.03f * MathHelper.sin(animationProgress * 0.1f);
+        float twitch = MathHelper.sin(animationProgress * 0.31f) * MathHelper.sin(animationProgress * 0.17f);
+        if (twitch > 0.9f) {
+            this.head.roll += 0.45f * MathHelper.sin(animationProgress * 6.0f);
+            this.head.yaw += 0.25f * MathHelper.sin(animationProgress * 9.0f);
+        }
+        // Lost Souls (anything that is not a real Watcher) hover and bob
+        if (!(entity instanceof WatcherEntity)) {
+            this.root.pivotY = 1.5f * MathHelper.sin(animationProgress * 0.2f) - 1.0f;
+        }
+
         if (state == WatcherEntity.ROARING) {
             // head thrown back, jaw wide, arms flung up and trembling
             float shake = MathHelper.sin(animationProgress * 1.8f) * 0.12f;

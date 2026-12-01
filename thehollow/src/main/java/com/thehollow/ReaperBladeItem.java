@@ -40,6 +40,10 @@ public class ReaperBladeItem extends SwordItem {
             if (attacker.getWorld() instanceof ServerWorld sw) {
                 sw.spawnParticles(ParticleTypes.SOUL, target.getX(), target.getY() + 1.0, target.getZ(),
                         25, 0.4, 0.8, 0.4, 0.05);
+                sw.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, target.getX(), target.getY() + 0.5, target.getZ(),
+                        15, 0.3, 0.9, 0.3, 0.05);
+                sw.spawnParticles(ParticleTypes.SWEEP_ATTACK, target.getX(), target.getY() + 1.0, target.getZ(),
+                        1, 0.0, 0.0, 0.0, 0.0);
             }
         }
         return super.postHit(stack, target, attacker);

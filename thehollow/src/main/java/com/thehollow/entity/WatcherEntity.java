@@ -103,6 +103,9 @@ public class WatcherEntity extends HostileEntity {
 
     @Override
     public void tick() {
+        if (this.getWorld().isClient) {
+            clientEffects();
+        }
         if (!this.getWorld().isClient) {
             switch (getRageState()) {
                 case ROARING -> {
@@ -120,6 +123,21 @@ public class WatcherEntity extends HostileEntity {
             }
         }
         super.tick();
+    }
+
+    /** Client-only particles: flames when enraged, a soul-fire storm while roaring. */
+    private void clientEffects() {
+        int state = getRageState();
+        if (state == CALM || this.age % 2 != 0) return;
+        double x = this.getX() + (this.random.nextDouble() - 0.5) * 0.6;
+        double y = this.getY() + 1.6 + this.random.nextDouble() * 1.0;
+        double z = this.getZ() + (this.random.nextDouble() - 0.5) * 0.6;
+        if (state == ROARING) {
+            this.getWorld().addParticle(ParticleTypes.SOUL_FIRE_FLAME, x, y, z,
+                    (this.random.nextDouble() - 0.5) * 0.2, 0.1, (this.random.nextDouble() - 0.5) * 0.2);
+        } else {
+            this.getWorld().addParticle(ParticleTypes.SMALL_FLAME, x, y, z, 0.0, 0.03, 0.0);
+        }
     }
 
     // ------------------------------------------------------------------ rage
@@ -164,8 +182,15 @@ public class WatcherEntity extends HostileEntity {
         target = this.getTarget();
         if (target != null && this.age % 80 == 0 && this.squaredDistanceTo(target) > 12.0 * 12.0) {
             Vec3d back = target.getRotationVec(1.0f).multiply(-2.5);
+            double oldX = this.getX();
+            double oldY = this.getY();
+            double oldZ = this.getZ();
             if (this.teleport(target.getX() + back.x, target.getY(), target.getZ() + back.z, true)) {
                 this.playSound(SoundEvents.ENTITY_ENDERMAN_TELEPORT, 1.0f, 0.6f);
+                if (this.getWorld() instanceof ServerWorld blinkWorld) {
+                    blinkWorld.spawnParticles(ParticleTypes.REVERSE_PORTAL, oldX, oldY + 1.0, oldZ, 30, 0.3, 0.9, 0.3, 0.1);
+                    blinkWorld.spawnParticles(ParticleTypes.REVERSE_PORTAL, this.getX(), this.getY() + 1.0, this.getZ(), 30, 0.3, 0.9, 0.3, 0.1);
+                }
             }
         }
     }

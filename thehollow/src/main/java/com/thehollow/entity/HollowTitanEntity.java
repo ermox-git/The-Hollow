@@ -10,6 +10,7 @@ import com.thehollow.ModEntities;
 import com.thehollow.ModItems;
 import java.util.List;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LightningEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -48,6 +49,7 @@ public class HollowTitanEntity extends HostileEntity {
     private int throwCooldown = 60;
     private int summonCooldown = 120;
     private int slamCooldown = 0;
+    private boolean phaseTwoStarted = false;
 
     public HollowTitanEntity(EntityType<? extends HostileEntity> type, World world) {
         super(type, world);
@@ -103,11 +105,31 @@ public class HollowTitanEntity extends HostileEntity {
         if (this.age < RISE_TICKS) {
             if (this.age == 1) {
                 this.playSound(SoundEvents.ENTITY_WARDEN_EMERGE, 3.0f, 0.6f);
+                strike();
             }
-            if (this.age % 4 == 0 && this.getWorld() instanceof ServerWorld sw) {
-                sw.spawnParticles(ParticleTypes.POOF, getX(), getY() + 0.2, getZ(), 8, 1.2, 0.1, 1.2, 0.02);
+            if (this.age % 2 == 0 && this.getWorld() instanceof ServerWorld sw) {
+                sw.spawnParticles(ParticleTypes.POOF, getX(), getY() + 0.2, getZ(), 6, 1.6, 0.1, 1.6, 0.02);
+                sw.spawnParticles(ParticleTypes.LAVA, getX(), getY() + 0.5, getZ(), 2, 1.6, 0.3, 1.6, 0.0);
+                sw.spawnParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 0.3, getZ(), 2, 1.8, 0.2, 1.8, 0.01);
+            }
+            if (this.age == RISE_TICKS - 1) {
+                strike();
             }
             return;
+        }
+
+        // embers drifting off the cracks, more of them once it is wounded
+        if (this.age % 6 == 0 && this.getWorld() instanceof ServerWorld embers) {
+            embers.spawnParticles(ParticleTypes.LAVA, getX(), getY() + 2.0, getZ(), 1, 1.8, 1.4, 1.8, 0.0);
+            if (enragedPhase()) {
+                embers.spawnParticles(ParticleTypes.FLAME, getX(), getY() + 2.5, getZ(), 3, 1.8, 1.6, 1.8, 0.02);
+            }
+        }
+        if (!this.phaseTwoStarted && enragedPhase()) {
+            this.phaseTwoStarted = true;
+            strike();
+            this.playSound(SoundEvents.ENTITY_WARDEN_ROAR, 4.0f, 0.5f);
+            this.dataTracker.set(ANIM, 12);
         }
         if (this.isAiDisabled()) return; // frozen by a Stillness Orb
 
@@ -148,9 +170,30 @@ public class HollowTitanEntity extends HostileEntity {
         this.setHeadYaw(yaw);
     }
 
+    /** Visual lightning only: no fire, no damage. */
+    private void strike() {
+        if (this.getWorld() instanceof ServerWorld serverWorld) {
+            LightningEntity bolt = EntityType.LIGHTNING_BOLT.create(serverWorld);
+            if (bolt != null) {
+                bolt.refreshPositionAndAngles(this.getX(), this.getY(), this.getZ(), 0.0f, 0.0f);
+                bolt.setCosmetic(true);
+                serverWorld.spawnEntity(bolt);
+            }
+        }
+    }
+
     private void slam() {
         this.dataTracker.set(ANIM, 12);
         this.playSound(SoundEvents.ENTITY_WARDEN_ATTACK_IMPACT, 3.0f, 0.7f);
+        if (this.getWorld() instanceof ServerWorld ring) {
+            for (int radius = 3; radius <= 7; radius += 2) {
+                for (int i = 0; i < 16; i++) {
+                    double angle = i * Math.PI / 8.0;
+                    ring.spawnParticles(ParticleTypes.EXPLOSION, getX() + Math.cos(angle) * radius, getY() + 0.3,
+                            getZ() + Math.sin(angle) * radius, 1, 0.0, 0.0, 0.0, 0.0);
+                }
+            }
+        }
         for (PlayerEntity p : this.getWorld().getEntitiesByClass(PlayerEntity.class,
                 this.getBoundingBox().expand(7.0), pl -> !pl.isSpectator() && !pl.isCreative())) {
             p.damage(this.getDamageSources().mobAttack(this), HollowConfig.get().titan.slamDamage);

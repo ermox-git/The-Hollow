@@ -21,9 +21,20 @@ public class TitanModel extends SinglePartEntityModel<HollowTitanEntity> {
     private final ModelPart root;
     private final ModelPart bbMain;
 
+    /** The six long limbs of the giant; each keeps its modelled pose and moves around it. */
+    private static final String[] LIMB_NAMES = {"cube_r9", "cube_r10", "cube_r14", "cube_r15", "cube_r18", "cube_r19"};
+    private final ModelPart[] limbs = new ModelPart[LIMB_NAMES.length];
+    private final float[] limbBasePitch = new float[LIMB_NAMES.length];
+    private final float[] limbBaseRoll = new float[LIMB_NAMES.length];
+
     public TitanModel(ModelPart root) {
         this.root = root;
         this.bbMain = root.getChild("bb_main");
+        for (int i = 0; i < LIMB_NAMES.length; i++) {
+            this.limbs[i] = this.bbMain.getChild(LIMB_NAMES[i]);
+            this.limbBasePitch[i] = this.limbs[i].pitch;
+            this.limbBaseRoll[i] = this.limbs[i].roll;
+        }
     }
 
     public static TexturedModelData getTexturedModelData() {
@@ -101,9 +112,24 @@ public class TitanModel extends SinglePartEntityModel<HollowTitanEntity> {
         float eased = p * p * (3.0f - 2.0f * p);
         this.root.pivotY = (1.0f - eased) * 80.0f;
 
-        // lean back a little when it attacks, and breathe slowly
+        // lean back when it attacks, breathe slowly, and shudder violently while still rising
         float t = Math.min(1.0f, entity.getAnim() / 12.0f);
         this.bbMain.pitch = -0.06f * t + 0.012f * MathHelper.sin(animationProgress * 0.07f);
+        this.bbMain.roll = (1.0f - eased) * 0.035f * MathHelper.sin(animationProgress * 2.3f);
+
+        // limbs crawl around their modelled pose: slow and heavy, frantic once it is below half health
+        boolean raging = entity.getHealth() < entity.getMaxHealth() * 0.5f;
+        float speed = raging ? 0.2f : 0.09f;
+        float amplitude = raging ? 0.18f : 0.07f;
+        for (int i = 0; i < this.limbs.length; i++) {
+            float phase = i * 1.3f;
+            float side = (i % 2 == 0) ? 1.0f : -1.0f;
+            this.limbs[i].pitch = this.limbBasePitch[i]
+                    + amplitude * MathHelper.sin(animationProgress * speed + phase)
+                    + 0.5f * t * side;
+            this.limbs[i].roll = this.limbBaseRoll[i]
+                    + amplitude * 0.6f * MathHelper.cos(animationProgress * speed + phase);
+        }
     }
 
     @Override

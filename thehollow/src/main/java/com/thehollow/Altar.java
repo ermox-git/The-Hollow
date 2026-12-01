@@ -61,6 +61,11 @@ public final class Altar {
         world.playSound(null, altar, SoundEvents.ENTITY_WARDEN_EMERGE, SoundCategory.HOSTILE, 3.0f, 0.6f);
         world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, altar.getX() + 0.5, altar.getY() + 1.2, altar.getZ() + 0.5,
                 60, 1.0, 0.6, 1.0, 0.05);
+        for (int i = 0; i < 32; i++) {
+            double angle = i * Math.PI / 16.0;
+            world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, altar.getX() + 0.5 + Math.cos(angle) * 3.0, altar.getY() + 1.1,
+                    altar.getZ() + 0.5 + Math.sin(angle) * 3.0, 2, 0.05, 0.4, 0.05, 0.02);
+        }
         player.sendMessage(Text.literal("The relic crumbles. Something answers from below."), true);
     }
 }
