@@ -17,6 +17,8 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.boss.BossBar;
 import net.minecraft.entity.boss.ServerBossBar;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
@@ -43,13 +45,19 @@ public class HollowTitanEntity extends HostileEntity {
     private static final TrackedData<Integer> ANIM =
             DataTracker.registerData(HollowTitanEntity.class, TrackedDataHandlerRegistry.INTEGER);
 
+    private static final TrackedData<Boolean> STUNNED =
+            DataTracker.registerData(HollowTitanEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+
     private final ServerBossBar bossBar =
             new ServerBossBar(Text.literal("The Hollow Titan"), BossBar.Color.PURPLE, BossBar.Style.PROGRESS);
 
     private int throwCooldown = 60;
     private int summonCooldown = 120;
     private int slamCooldown = 0;
-    private boolean phaseTwoStarted = false;
+    private int slamWindup = 0;
+    private int attackCount = 0;
+    private int stunLeft = 0;
+    private int lastPhase = 0;
 
     public HollowTitanEntity(EntityType<? extends HostileEntity> type, World world) {
         super(type, world);
@@ -80,6 +88,7 @@ public class HollowTitanEntity extends HostileEntity {
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
         builder.add(ANIM, 0);
+        builder.add(STUNNED, false);
     }
 
     /** Ticks left of the arms-up attack pose (0 = idle). */
@@ -87,8 +96,35 @@ public class HollowTitanEntity extends HostileEntity {
         return this.dataTracker.get(ANIM);
     }
 
+    /** 0 above 66% health, 1 between 33% and 66%, 2 below 33%. */
+    private int phase() {
+        float fraction = this.getHealth() / this.getMaxHealth();
+        if (fraction < 0.33f) return 2;
+        if (fraction < 0.66f) return 1;
+        return 0;
+    }
+
     private boolean enragedPhase() {
-        return this.getHealth() < this.getMaxHealth() * 0.5f;
+        return phase() >= 1;
+    }
+
+    public boolean isStunned() {
+        return this.dataTracker.get(STUNNED);
+    }
+
+    /** Counts an attack. After enough of them the Titan staggers and is open for a while. */
+    private void registerAttack() {
+        int limit = HollowConfig.get().titan.attacksBeforeStun;
+        if (limit <= 0) return;
+        this.attackCount++;
+        if (this.attackCount >= limit) {
+            this.attackCount = 0;
+            this.stunLeft = HollowConfig.get().titan.stunTicks;
+            this.slamWindup = 0;
+            this.dataTracker.set(STUNNED, true);
+            this.dataTracker.set(ANIM, 0);
+            this.playSound(SoundEvents.ENTITY_RAVAGER_STUNNED, 3.0f, 0.5f);
+        }
     }
 
     // ------------------------------------------------------------------ behaviour
@@ -125,13 +161,33 @@ public class HollowTitanEntity extends HostileEntity {
                 embers.spawnParticles(ParticleTypes.FLAME, getX(), getY() + 2.5, getZ(), 3, 1.8, 1.6, 1.8, 0.02);
             }
         }
-        if (!this.phaseTwoStarted && enragedPhase()) {
-            this.phaseTwoStarted = true;
+        int phase = phase();
+        if (phase > this.lastPhase) {
+            this.lastPhase = phase;
             strike();
             this.playSound(SoundEvents.ENTITY_WARDEN_ROAR, 4.0f, 0.5f);
             this.dataTracker.set(ANIM, 12);
+            if (phase == 2) this.summonCooldown = 0; // a wave of Lost Souls right away
+        }
+        if (phase == 2 && this.age % 40 == 0 && HollowConfig.get().dread.darknessPulses) {
+            for (PlayerEntity p : this.getWorld().getEntitiesByClass(PlayerEntity.class,
+                    this.getBoundingBox().expand(32.0), pl -> !pl.isSpectator() && !pl.isCreative())) {
+                p.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 80, 0, false, false));
+            }
         }
         if (this.isAiDisabled()) return; // frozen by a Stillness Orb
+
+        if (this.stunLeft > 0) {
+            this.stunLeft--;
+            if (this.stunLeft == 0) {
+                this.dataTracker.set(STUNNED, false);
+                this.playSound(SoundEvents.ENTITY_WARDEN_ROAR, 3.0f, 0.8f);
+            } else if (this.age % 4 == 0 && this.getWorld() instanceof ServerWorld stunWorld) {
+                stunWorld.spawnParticles(ParticleTypes.SMOKE, getX(), getY() + 4.5, getZ(), 5, 1.4, 0.3, 1.4, 0.02);
+                stunWorld.spawnParticles(ParticleTypes.CRIT, getX(), getY() + 5.0, getZ(), 3, 1.0, 0.3, 1.0, 0.1);
+            }
+            return; // no attacks and no turning while stunned
+        }
 
         PlayerEntity target = this.getWorld().getClosestPlayer(getX(), getY(), getZ(), 48.0,
                 e -> e instanceof PlayerEntity p && !p.isCreative() && !p.isSpectator());
@@ -142,9 +198,19 @@ public class HollowTitanEntity extends HostileEntity {
         this.summonCooldown--;
         this.slamCooldown--;
 
-        if (this.slamCooldown <= 0 && this.squaredDistanceTo(target) < 7.0 * 7.0) {
-            slam();
-            this.slamCooldown = 40;
+        if (this.slamWindup > 0) {
+            // wind-up: arms are raised and there is a warning sound, so you can step out of range
+            this.slamWindup--;
+            if (this.slamWindup == 0) {
+                slam();
+                registerAttack();
+                if (this.stunLeft > 0) return;
+            }
+        } else if (this.slamCooldown <= 0 && this.squaredDistanceTo(target) < 7.0 * 7.0) {
+            this.slamWindup = 15;
+            this.slamCooldown = HollowConfig.get().titan.slamCooldownTicks;
+            this.dataTracker.set(ANIM, 15);
+            this.playSound(SoundEvents.ENTITY_WARDEN_SONIC_CHARGE, 3.0f, 0.6f);
         }
         if (this.throwCooldown <= 0) {
             throwBoulder(target, 0.0f);
@@ -152,12 +218,16 @@ public class HollowTitanEntity extends HostileEntity {
             this.throwCooldown = enragedPhase()
                     ? HollowConfig.get().titan.enragedThrowCooldownTicks
                     : HollowConfig.get().titan.throwCooldownTicks;
+            registerAttack();
+            if (this.stunLeft > 0) return;
         }
         if (this.summonCooldown <= 0) {
             summonMinions();
-            this.summonCooldown = enragedPhase()
+            int base = enragedPhase()
                     ? HollowConfig.get().titan.enragedSummonCooldownTicks
                     : HollowConfig.get().titan.summonCooldownTicks;
+            this.summonCooldown = phase() == 2 ? (int) (base * 0.7) : base;
+            registerAttack();
         }
     }
 
@@ -261,7 +331,8 @@ public class HollowTitanEntity extends HostileEntity {
         if (this.age < RISE_TICKS) return false;
         if (source.getAttacker() instanceof PlayerEntity player
                 && player.getMainHandStack().isOf(ModItems.VEILCUTTER)) {
-            return super.damage(source, amount);
+            // a stunned Titan is open: it takes 50% more damage
+            return super.damage(source, isStunned() ? amount * 1.5f : amount);
         }
         return false;
     }

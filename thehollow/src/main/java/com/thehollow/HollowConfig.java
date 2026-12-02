@@ -48,6 +48,12 @@ public final class HollowConfig {
         public int summonCooldownTicks = 200;
         public int enragedSummonCooldownTicks = 140;
         public int maxMinions = 6;
+        /** Ticks between slams. The slam also has a short wind-up so you can step away. */
+        public int slamCooldownTicks = 120;
+        /** After this many attacks (slam, boulder, summon) the Titan is stunned. 0 = never. */
+        public int attacksBeforeStun = 5;
+        /** How long the stun lasts, in ticks. The Titan takes extra damage while stunned. */
+        public int stunTicks = 120;
     }
 
     public static class PowersCfg {
@@ -149,6 +155,9 @@ public final class HollowConfig {
         titan.summonCooldownTicks = atLeast(titan.summonCooldownTicks, 20);
         titan.enragedSummonCooldownTicks = atLeast(titan.enragedSummonCooldownTicks, 20);
         titan.maxMinions = atLeast(titan.maxMinions, 0);
+        titan.slamCooldownTicks = atLeast(titan.slamCooldownTicks, 20);
+        titan.attacksBeforeStun = atLeast(titan.attacksBeforeStun, 0);
+        titan.stunTicks = atLeast(titan.stunTicks, 20);
 
         powers.reaperCooldownSeconds = atLeast(powers.reaperCooldownSeconds, 0);
         powers.wallDurationSeconds = atLeast(powers.wallDurationSeconds, 1);

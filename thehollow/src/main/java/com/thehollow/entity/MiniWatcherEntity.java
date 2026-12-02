@@ -17,6 +17,8 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.World;
@@ -33,6 +35,28 @@ public class MiniWatcherEntity extends HostileEntity {
         LiveStats.setMaxHealth(this, c.mini.maxHealth);
         LiveStats.setBase(this, EntityAttributes.GENERIC_MOVEMENT_SPEED, c.watcher.speed * c.mini.speedMultiplier);
         LiveStats.setBase(this, EntityAttributes.GENERIC_ATTACK_DAMAGE, c.watcher.attackDamage * c.mini.damageMultiplier);
+    }
+
+    /** Lost souls trail pale wisps. */
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.getWorld().isClient && this.age % 3 == 0) {
+            this.getWorld().addParticle(ParticleTypes.SOUL,
+                    this.getX() + (this.random.nextDouble() - 0.5) * 0.4,
+                    this.getY() + this.random.nextDouble() * 1.2,
+                    this.getZ() + (this.random.nextDouble() - 0.5) * 0.4,
+                    0.0, 0.02, 0.0);
+        }
+    }
+
+    @Override
+    public void onDeath(DamageSource damageSource) {
+        super.onDeath(damageSource);
+        if (this.getWorld() instanceof ServerWorld serverWorld) {
+            serverWorld.spawnParticles(ParticleTypes.SOUL, this.getX(), this.getY() + 0.7, this.getZ(),
+                    20, 0.3, 0.5, 0.3, 0.05);
+        }
     }
 
     @Override
@@ -60,16 +84,16 @@ public class MiniWatcherEntity extends HostileEntity {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.ENTITY_ENDERMAN_AMBIENT;
+        return SoundEvents.ENTITY_VEX_AMBIENT;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.ENTITY_ENDERMAN_HURT;
+        return SoundEvents.ENTITY_VEX_HURT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.ENTITY_ENDERMAN_DEATH;
+        return SoundEvents.ENTITY_VEX_DEATH;
     }
 }

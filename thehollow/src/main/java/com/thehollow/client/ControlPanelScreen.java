@@ -13,7 +13,7 @@ import net.minecraft.text.Text;
 
 /** /thehollow panel: edit the stats of every Hollow monster and power, live. */
 public class ControlPanelScreen extends Screen {
-    private static final String[] TABS = {"Watcher", "Mini", "Titan", "Powers", "Dread"};
+    private static final String[] TABS = {"Watcher", "Mini", "Titan", "Titan 2", "Powers", "Dread"};
     private static final int ROWS_PER_COLUMN = 4;
 
     private final HollowConfig working;
@@ -68,7 +68,8 @@ public class ControlPanelScreen extends Screen {
             case 0 -> watcherRows();
             case 1 -> miniRows();
             case 2 -> titanRows();
-            case 3 -> powerRows();
+            case 3 -> titanTwoRows();
+            case 4 -> powerRows();
             default -> dreadRows();
         }
 
@@ -86,8 +87,8 @@ public class ControlPanelScreen extends Screen {
         switch (this.tab) {
             case 0 -> this.working.watcher = new HollowConfig.WatcherCfg();
             case 1 -> this.working.mini = new HollowConfig.MiniCfg();
-            case 2 -> this.working.titan = new HollowConfig.TitanCfg();
-            case 3 -> this.working.powers = new HollowConfig.PowersCfg();
+            case 2, 3 -> this.working.titan = new HollowConfig.TitanCfg();
+            case 4 -> this.working.powers = new HollowConfig.PowersCfg();
             default -> this.working.dread = new HollowConfig.DreadCfg();
         }
         this.status = Text.literal("Tab reset to defaults. Press Apply to keep it.");
@@ -113,6 +114,14 @@ public class ControlPanelScreen extends Screen {
         slider("Max health", 1, 100, 1, () -> c.maxHealth, v -> c.maxHealth = v);
         slider("Damage x (of Watcher)", 0, 2, 0.05, () -> c.damageMultiplier, v -> c.damageMultiplier = v);
         slider("Speed x (of Watcher)", 0.05, 2, 0.05, () -> c.speedMultiplier, v -> c.speedMultiplier = v);
+    }
+
+    private void titanTwoRows() {
+        HollowConfig.TitanCfg c = this.working.titan;
+        this.rowTotal = 3;
+        slider("Slam cooldown (ticks)", 20, 600, 10, () -> c.slamCooldownTicks, v -> c.slamCooldownTicks = (int) Math.round(v));
+        slider("Attacks before stun (0=off)", 0, 15, 1, () -> c.attacksBeforeStun, v -> c.attacksBeforeStun = (int) Math.round(v));
+        slider("Stun length (ticks)", 20, 400, 10, () -> c.stunTicks, v -> c.stunTicks = (int) Math.round(v));
     }
 
     private void titanRows() {
