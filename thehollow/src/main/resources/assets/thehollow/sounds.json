@@ -1,0 +1,130 @@
+{
+  "watcher.ambient": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.enderman.ambient",
+        "type": "event"
+      }
+    ]
+  },
+  "watcher.hurt": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.enderman.hurt",
+        "type": "event"
+      }
+    ]
+  },
+  "watcher.death": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.enderman.death",
+        "type": "event"
+      }
+    ]
+  },
+  "watcher.roar": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.roar",
+        "type": "event"
+      }
+    ]
+  },
+  "watcher.blink": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.enderman.teleport",
+        "type": "event"
+      }
+    ]
+  },
+  "titan.rise": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.emerge",
+        "type": "event"
+      }
+    ]
+  },
+  "titan.roar": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.roar",
+        "type": "event"
+      }
+    ]
+  },
+  "titan.slam": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.attack_impact",
+        "type": "event"
+      }
+    ]
+  },
+  "titan.windup": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.sonic_charge",
+        "type": "event"
+      }
+    ]
+  },
+  "titan.throw": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.ravager.roar",
+        "type": "event"
+      }
+    ]
+  },
+  "titan.stun": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.ravager.stunned",
+        "type": "event"
+      }
+    ]
+  },
+  "titan.ambient": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.ambient",
+        "type": "event"
+      }
+    ]
+  },
+  "titan.hurt": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.hurt",
+        "type": "event"
+      }
+    ]
+  },
+  "titan.death": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.death",
+        "type": "event"
+      }
+    ]
+  },
+  "dread.heartbeat": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.heartbeat",
+        "type": "event"
+      }
+    ]
+  },
+  "dread.whisper": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.nearby_close",
+        "type": "event"
+      }
+    ]
+  }
+}

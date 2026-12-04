@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "id": "thehollow:hollowsteel_ingot"
+    },
+    "title": "Titan Slain",
+    "description": "Bring down the Hollow Titan.",
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "titan": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "thehollow:hollow_titan"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "parent": "thehollow:hollowwood"
+}
