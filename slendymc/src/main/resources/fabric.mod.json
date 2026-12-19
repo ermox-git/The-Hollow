@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "slendymc",
+  "version": "${version}",
+  "name": "SlendyMC",
+  "description": "Fog events, relic hunts and an original stalker: the Gloomling.",
+  "authors": ["CART3R"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.cart3r.slendymc.SlendyMC"],
+    "client": ["com.cart3r.slendymc.client.SlendyMCClient"]
+  },
+  "mixins": ["slendymc.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
